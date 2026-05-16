@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>جدول النوبات - المنافذ الشمالية</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --n1: #E63946; --n1-light: #FFEBEC;
+    --n2: #2196F3; --n2-light: #E3F2FD;
+    --n3: #FF9800; --n3-light: #FFF3E0;
+    --n4: #4CAF50; --n4-light: #E8F5E9;
+    --off: #9E9E9E; --off-light: #F5F5F5;
+    --bg: #F0F4F8;
+    --card: #FFFFFF;
+    --header: #1A237E;
+  }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    padding: 8px;
+  }
+
+  .header {
+    background: var(--header);
+    color: white;
+    padding: 12px 16px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .header h1 { font-size: 16px; font-weight: 900; }
+  .header .today-btn {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .legend {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    background: white;
+    padding: 3px 8px;
+    border-radius: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    background: white;
+    padding: 8px 16px;
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+
+  .nav button {
+    background: var(--header);
+    color: white;
+    border: none;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .nav .month-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--header);
+  }
+
+  .day-headers {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+    margin-bottom: 3px;
+  }
+
+  .day-header {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #666;
+    padding: 4px 0;
+  }
+
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+  }
+
+  .day-cell {
+    background: var(--card);
+    border-radius: 8px;
+    padding: 4px;
+    min-height: 90px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .day-cell.empty { background: transparent; box-shadow: none; }
+
+  .day-cell.today {
+    border: 2px solid var(--header);
+    box-shadow: 0 2px 8px rgba(26,35,126,0.2);
+  }
+
+  .day-num {
+    font-size: 13px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 4px;
+    text-align: center;
+  }
+
+  .day-cell.today .day-num {
+    background: var(--header);
+    color: white;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 4px;
+    font-size: 11px;
+  }
+
+  .shifts {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .shift-badge {
+    border-radius: 4px;
+    padding: 2px 4px;
+    font-size: 9px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .shift-label {
+    font-size: 8px;
+    font-weight: 400;
+    opacity: 0.8;
+    flex-shrink: 0;
+  }
+
+  .n1 { background: var(--n1-light); color: var(--n1); border-right: 3px solid var(--n1); }
+  .n2 { background: var(--n2-light); color: var(--n2); border-right: 3px solid var(--n2); }
+  .n3 { background: var(--n3-light); color: var(--n3); border-right: 3px solid var(--n3); }
+  .n4 { background: var(--n4-light); color: var(--n4); border-right: 3px solid var(--n4); }
+
+  .footer-legend {
+    margin-top: 10px;
+    background: white;
+    border-radius: 12px;
+    padding: 10px 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    font-size: 11px;
+  }
+
+  .footer-legend h3 {
+    font-size: 12px;
+    color: var(--header);
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+
+  .team-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    padding: 4px 6px;
+    border-radius: 6px;
+  }
+
+  .team-row.n1 { background: var(--n1-light); }
+  .team-row.n2 { background: var(--n2-light); }
+  .team-row.n3 { background: var(--n3-light); }
+  .team-row.n4 { background: var(--n4-light); }
+
+  .team-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .team-name { font-weight: 700; font-size: 11px; }
+  .team-members { font-size: 10px; opacity: 0.8; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>📅 جدول النوبات - المنافذ الشمالية</h1>
+  <button class="today-btn" onclick="goToday()">اليوم</button>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:var(--n1)"></div>M = Morning</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--n2)"></div>A = Afternoon</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--n3)"></div>N = Night</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--off)"></div>O = Off</div>
+</div>
+
+<div class="nav">
+  <button onclick="changeMonth(-1)">&#8250;</button>
+  <div class="month-title" id="monthTitle"></div>
+  <button onclick="changeMonth(1)">&#8249;</button>
+</div>
+
+<div class="day-headers">
+  <div class="day-header">ن</div>
+  <div class="day-header">ث</div>
+  <div class="day-header">ر</div>
+  <div class="day-header">خ</div>
+  <div class="day-header">ج</div>
+  <div class="day-header">س</div>
+  <div class="day-header">أ</div>
+</div>
+
+<div class="calendar-grid" id="calGrid"></div>
+
+<div class="footer-legend">
+  <h3>🏷️ النوبات</h3>
+  <div class="team-row n1"><div class="team-dot" style="background:var(--n1)"></div><span class="team-name">SHIFT 1</span><span class="team-members">عبدالحميد طامي · عبد الله الحمادي · بدر عامر</span></div>
+  <div class="team-row n2"><div class="team-dot" style="background:var(--n2)"></div><span class="team-name">SHIFT 2</span><span class="team-members">محمد العربي · رياض الكواري · وليد قاسم</span></div>
+  <div class="team-row n3"><div class="team-dot" style="background:var(--n3)"></div><span class="team-name">SHIFT 3</span><span class="team-members">عيسى البوعواس · علي فخرو · احمد السند</span></div>
+  <div class="team-row n4"><div class="team-dot" style="background:var(--n4)"></div><span class="team-name">SHIFT 4</span><span class="team-members">إبراهيم القلاليف · محمد عبدالرحمن · احمد الضاري</span></div>
+</div>
+
+<script>
+const ref = new Date(2026, 4, 14); // 14 May 2026
+const CYCLE = ['أول ليل','أول ليل','صباح','صباح','آخر ليل','آخر ليل','إجازة','إجازة'];
+const teamOffsets = { 1: 2, 2: 6, 3: 4, 4: 0 };
+
+function getSchedule(date) {
+  const delta = Math.round((date - ref) / 86400000);
+  const result = {};
+  for (let t = 1; t <= 4; t++) {
+    const idx = ((teamOffsets[t] + delta) % 8 + 8) % 8;
+    result[CYCLE[idx]] = t;
+  }
+  return result;
+}
+
+const MONTHS_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const TEAM_CLASS = { 1:'n1', 2:'n2', 3:'n3', 4:'n4' };
+const SHIFT_SHORT = { 'صباح':'M', 'أول ليل':'A', 'آخر ليل':'N', 'إجازة':'O' };
+const SHIFT_ORDER = ['صباح','أول ليل','آخر ليل','إجازة'];
+
+let currentYear, currentMonth;
+
+function goToday() {
+  const now = new Date();
+  currentYear = now.getFullYear();
+  currentMonth = now.getMonth();
+  render();
+}
+
+function changeMonth(dir) {
+  currentMonth += dir;
+  if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+  if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+  render();
+}
+
+function render() {
+  const today = new Date();
+  document.getElementById('monthTitle').textContent = MONTHS_AR[currentMonth] + ' ' + currentYear;
+
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+
+  const firstDay = new Date(currentYear, currentMonth, 1);
+  let startDow = firstDay.getDay(); // 0=Sun
+  // Convert to Mo=0
+  startDow = (startDow + 6) % 7;
+
+  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+  for (let i = 0; i < startDow; i++) {
+    const empty = document.createElement('div');
+    empty.className = 'day-cell empty';
+    grid.appendChild(empty);
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const date = new Date(currentYear, currentMonth, day);
+    const isToday = date.toDateString() === today.toDateString();
+    const sched = getSchedule(date);
+
+    const cell = document.createElement('div');
+    cell.className = 'day-cell' + (isToday ? ' today' : '');
+
+    const numDiv = document.createElement('div');
+    numDiv.className = 'day-num';
+    numDiv.textContent = day;
+    cell.appendChild(numDiv);
+
+    const shifts = document.createElement('div');
+    shifts.className = 'shifts';
+
+    SHIFT_ORDER.forEach(shiftName => {
+      const team = sched[shiftName];
+      const badge = document.createElement('div');
+      const cls = team ? TEAM_CLASS[team] : 'off';
+      badge.className = 'shift-badge ' + cls;
+      badge.innerHTML = `<span class="shift-label">${SHIFT_SHORT[shiftName]}</span><span>${team ? 'SHIFT ' + team : '-'}</span>`;
+      shifts.appendChild(badge);
+    });
+
+    cell.appendChild(shifts);
+    grid.appendChild(cell);
+  }
+}
+
+goToday();
+</script>
+</body>
+</html>
